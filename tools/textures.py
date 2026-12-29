@@ -1,4 +1,4 @@
-"""Paints every texture in the game: leaf cards, ground, stone, bark. Run: python3 tools/textures.py"""
+"""Paints the leaf cards, gun metal and variation map. Run: python3 tools/textures.py"""
 import numpy as np, sys
 from pathlib import Path
 from PIL import Image
@@ -142,50 +142,12 @@ def ivy():
             for _ in range(5): c.leaf(px + rng.normal(0, 30), py + rng.uniform(0, 100), rng.uniform(65, 125), rng.uniform(32, 55), np.pi / 2 + rng.normal(0, .8), green(rng, rng.uniform(.7, 1.15)), rng, veins=5, lobes=2)
     c.card('ivy')
 
-def litter():
-    n = 2048; rng = np.random.default_rng(7); c = Canvas(n, n, True)
-    a, b = fnoise(n, rng, 1.6), fnoise(n, rng, .9)
-    c.rgb[:] = mix((38, 29, 20), (74, 57, 38), a * .6 + b * .4); c.h[:] = b * .5
-    dead = [(112, 78, 44), (90, 60, 34), (134, 98, 56), (76, 54, 36), (100, 88, 52), (66, 48, 34), (120, 70, 38)]
-    for i in range(5200):
-        L = rng.uniform(26, 92); col = np.array(dead[rng.integers(len(dead))]) * rng.uniform(.55, 1.05)
-        if rng.random() < .10: col = green(rng, .8)
-        c.leaf(rng.uniform(0, n), rng.uniform(0, n), L, L * rng.uniform(.17, .32), rng.uniform(0, 6.3), col, rng, lift=i / 5200 * .8, veins=6)
-    for i in range(130):
-        x, y, A, L = rng.uniform(60, n - 60), rng.uniform(60, n - 60), rng.uniform(0, 6.3), rng.uniform(40, 200)
-        c.stroke([(x, y), (x + np.cos(A) * L * .5, y + np.sin(A) * L * .5), (x + np.cos(A + .3) * L, y + np.sin(A + .3) * L)], rng.uniform(2.5, 6), (86, 66, 48))
-    lit = c.rgb * (.72 + .28 * gaussian_filter(c.h, 5, mode='wrap') / max(1e-3, c.h.max()))[..., None]
-    save('litter', 'albedo', lit); save('litter', 'normal', normal(gaussian_filter(c.h, 1, mode='wrap'), 3.4))
-
-def soil():
+def vary():
+    """Broad light and dark patches the shaders use to break up tiling."""
     n = 1024; rng = np.random.default_rng(8)
     a, b, m = fnoise(n, rng, 2), fnoise(n, rng, .7), fnoise(n, rng, 2.2)
     col = mix(mix((58, 43, 30), (98, 76, 52), a * .5 + b * .5), (52, 70, 28), np.clip((m - .55) * 4, 0, 1) * (.5 + .5 * b))
-    save('soil', 'albedo', col * (.8 + .3 * b)[..., None]); save('soil', 'normal', normal(a * 1.5 + b * .5, 5))
-
-def stone():
-    n = 2048; rng = np.random.default_rng(9)
-    big, mid, fine = fnoise(n, rng, 2.2), fnoise(n, rng, 1.4, lo=6), fnoise(n, rng, .4)
-    crack = np.exp(-(np.abs(fnoise(n, rng, 2.0) - .5) / .006) ** 2) * (fnoise(n, rng, 2) > .5)
-    pit = np.clip((fnoise(n, rng, .9, lo=30) - .74) * 6, 0, 1)
-    lich = np.clip((fnoise(n, rng, 1.5, lo=4) - .70) * 7, 0, 1)
-    col = mix((116, 110, 94), (168, 158, 134), big * .55 + mid * .45); col = mix(col, (182, 184, 160), lich * .55)
-    drip = fnoise(n, rng, 1.8, sx=.12, sy=1); col = mix(col, (70, 70, 58), np.clip((drip - .55) * 2, 0, .55))
-    col = col * (.86 + .22 * fine)[..., None] * (1 - .7 * crack - .35 * pit)[..., None]
-    save('stone', 'albedo', col); save('stone', 'normal', normal(gaussian_filter(big * 2 + mid * 2.2 + fine * .25 - crack * .8 - pit * .9, .8, mode='wrap'), 7))
-
-def bark():
-    n = 1024; rng = np.random.default_rng(10)
-    r = 1 - np.abs(fnoise(n, rng, 1.6, sx=.16, sy=1, lo=1.5) * 2 - 1); f = fnoise(n, rng, .8); m = fnoise(n, rng, 2)
-    col = mix((44, 36, 28), (124, 106, 84), np.clip(r * .85 + f * .25, 0, 1)); col = mix(col, (70, 86, 40), np.clip((m - .5) * 2.4, 0, .75))
-    save('bark', 'albedo', col); save('bark', 'normal', normal(gaussian_filter(r * 3 + f * .5, .8, mode='wrap'), 6))
-
-def moss():
-    n = 1024; rng = np.random.default_rng(11); c = Canvas(n, n, True); a = fnoise(n, rng, 1.6)
-    c.rgb[:] = mix((30, 42, 14), (56, 70, 24), a)
-    for i in range(7000):
-        L = rng.uniform(9, 24); c.leaf(rng.uniform(0, n), rng.uniform(0, n), L, L * .28, rng.uniform(0, 6.3), np.array((78, 100, 30)) * rng.uniform(.6, 1.25), rng, lift=rng.uniform(0, .5), veins=1)
-    save('moss', 'albedo', c.rgb); save('moss', 'normal', normal(gaussian_filter(c.h + a * 2, .8, mode='wrap'), 3))
+    save('vary', 'albedo', col * (.8 + .3 * b)[..., None])
 
 def metal():
     n = 1024; rng = np.random.default_rng(12); v = 150 + 26 * fnoise(n, rng, .3) + 20 * fnoise(n, rng, 1.5) - 14 * fnoise(n, rng, 1, sx=.03, sy=1)
@@ -194,7 +156,7 @@ def metal():
         v[(y + np.sin(A) * t).astype(int) % n, (x + np.cos(A) * t).astype(int) % n] += rng.uniform(15, 60)
     save('metal', 'albedo', np.dstack([v] * 3)); save('metal', 'normal', normal(v / 255, 2))
 
-ALL = [litter, canopy, fern, stone, moss, broadleaf, palm, grass, ivy, soil, bark, metal]
+ALL = [canopy, fern, broadleaf, palm, grass, ivy, vary, metal]
 if __name__ == '__main__':
     with Pool(4) as p:
         for r in [p.apply_async(f) for f in ALL]: r.get()

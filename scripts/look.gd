@@ -4,7 +4,8 @@ class_name Look
 static var _cache := {}
 
 static func tex(name: String, kind: String) -> Texture2D:
-	return load("res://assets/textures/%s_%s.png" % [name, kind])
+	var path := "res://assets/textures/%s_%s." % [name, kind]
+	return load(path + ("jpg" if ResourceLoader.exists(path + "jpg") else "png"))
 
 static func shader(name: String, params := {}) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
@@ -45,7 +46,7 @@ static func glow(color: Color, energy := 3.0) -> StandardMaterial3D:
 	return m
 
 static func stone(moss := 0.6, tint := Color.WHITE, scale := 0.33) -> ShaderMaterial:
-	return shader("stone", {albedo_map = tex("stone", "albedo"), normal_map = tex("stone", "normal"), moss_map = tex("moss", "albedo"), moss_amount = moss, stone_tint = tint, scale = scale})
+	return shader("stone", {albedo_map = tex("stone", "albedo"), normal_map = tex("stone", "normal"), moss_map = tex("moss", "albedo"), vary_map = tex("vary", "albedo"), moss_amount = moss, stone_tint = tint, scale = scale})
 
 static func foliage(name: String, sway := 0.05, brush := 0.0) -> ShaderMaterial:
 	var key := [name, sway, brush]

@@ -25,6 +25,7 @@ var sun: DirectionalLight3D
 var env: Environment
 var artifact: Node3D
 var _solids: StaticBody3D
+var _boulder_shape: Shape3D
 
 func _ready() -> void:
 	noise.frequency = 0.035
@@ -113,6 +114,7 @@ func set_quality(level: int) -> void:
 	RenderingServer.directional_shadow_atlas_set_size([2048, 4096, 4096, 8192][level], true)
 	var vp := get_viewport()
 	vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR2
+	vp.mesh_lod_threshold = [5.0, 2.5, 1.5, 1.0][level]
 	vp.scaling_3d_scale = [0.6, 0.77, 1.0, 1.0][level]
 	for m in get_tree().get_nodes_in_group("small_plants"):
 		m.multimesh.visible_instance_count = int(m.multimesh.instance_count * [0.4, 0.8, 1.0, 1.0][level])
@@ -145,6 +147,7 @@ func _terrain() -> void:
 	for t in ["litter", "soil", "moss"]:
 		p[t] = Look.tex(t, "albedo")
 		p[t + "_n"] = Look.tex(t, "normal")
+	p.vary_map = Look.tex("vary", "albedo")
 	mi.material_override = Look.shader("ground", p)
 	add_child(mi)
 	var cs := CollisionShape3D.new()
@@ -298,7 +301,7 @@ func _plant(leaves: int, length: float, width: float, droop: float, lift: float,
 func _undergrowth() -> void:
 	# mesh, material, count, nearest the trail, min scale, max scale, distance drawn, casts shadows
 	var kinds := [
-		[_plant(11, 1.15, 0.52, 1.7, 1.15), Look.foliage("fern", 0.05, 1.0), 1500, 1.3, 0.6, 1.25, 55.0, true],
+		[_plant(11, 1.15, 0.52, 1.7, 1.15), Look.foliage("fern", 0.05, 1.0), 1100, 1.6, 0.7, 1.3, 55.0, true],
 		[_plant(7, 1.7, 0.62, 1.5, 1.25), Look.foliage("broadleaf", 0.06, 1.0), 520, 2.2, 0.6, 1.35, 70.0, true],
 		[_plant(12, 2.7, 0.95, 1.55, 1.2), Look.foliage("palm", 0.09, 0.7), 260, 2.9, 0.7, 1.3, 90.0, true],
 		[_plant(5, 0.55, 0.62, 0.35, 1.35), Look.foliage("grass", 0.05, 1.0), 5200, 0.7, 0.6, 1.3, 32.0, false],
@@ -416,7 +419,7 @@ func _pyramid() -> void:
 			_solid_post(Vector3(x, 0, z), 0.62, 7.2)
 			for i in 8:
 				skin[rng.randi() % 4].append(Transform3D(Basis(Vector3.UP, rng.randf_range(-0.09, 0.09)).scaled_local(Vector3(1.0 + 0.35 * float(i == 0 or i == 7), 0.93, 1.0 + 0.35 * float(i == 0 or i == 7))), Vector3(x, 0.42 + i * 0.92, z)))
-	var stone := Look.stone(0.75)
+	var stone := Look.stone(0.5, Color(1.0, 0.96, 0.86))
 	for i in 4:
 		_scatter(_mesh_of("block_%d" % i), stone, skin[i])
 
@@ -502,8 +505,46 @@ func _alien_lamp(p: Vector3) -> void:
 	l.position = p - Vector3(signf(p.x) * 0.4, 0, 0)
 	add_child(l)
 
+## Places one photo-scanned model.
+func _scan(file: String, node: String, xf: Transform3D) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	mi.mesh = _scan_mesh(file, node)
+	mi.transform = xf
+	add_child(mi)
+	return mi
+
+func _scan_mesh(file: String, node: String) -> Mesh:
+	var s: Node = load("res://assets/scans/%s/%s.gltf" % [file, file]).instantiate()
+	var m: Mesh = (s.find_child(node, true, false) as MeshInstance3D).mesh
+	s.free()
+	return m
+
 func _dressing() -> void:
 	var stone := Look.stone(0.85)
+	_boulder_shape = _scan_mesh("boulder_01", "boulder_01").create_convex_shape(true, true)
+	# Fallen trunks: x, z, facing, scale
+	for q in [[-4.4, 27.0, 0.5, 1.0], [5.6, 14.0, -0.9, 1.15], [-11.0, 3.5, 1.9, 1.1], [11.0, -15.0, 0.3, 1.2], [6.2, 43.0, 2.2, 0.9]]:
+		var b := Basis(Vector3.UP, q[2]).scaled(Vector3.ONE * q[3])
+		_scan("dead_tree_trunk_02", "dead_tree_trunk_02", Transform3D(b, Vector3(q[0], height(q[0], q[1]) + 0.22, q[1])))
+		var tc := CollisionShape3D.new()
+		var tb := BoxShape3D.new()
+		tb.size = Vector3(3.7, 0.95, 0.75) * q[3]
+		tc.shape = tb
+		tc.position = Vector3(q[0], height(q[0], q[1]) + 0.32, q[1])
+		tc.rotation.y = q[2]
+		_solids.add_child(tc)
+	for q in [[-15.0, -10.0, 0.4], [15.5, -9.0, 3.3], [-5.0, 37.0, 1.2]]:
+		_scan("root_cluster_01", "root_cluster_01", Transform3D(Basis(Vector3.UP, q[2]), Vector3(q[0], height(q[0], q[1]) - 0.1, q[1])))
+	var ferns := {fern_02_a = [], fern_02_b = [], fern_02_c = [], fern_02_d = []}
+	for i in 900:
+		var x := rng.randf_range(-30, 30)
+		var z := rng.randf_range(-31, 56)
+		var d := path_distance(x, z)
+		if d < 1.1 or d > 13.0 or ruin_distance(x, z) < 0.8 or (Vector2(x, z).distance_to(CLEARING) < CLEARING_R - 2.0 and rng.randf() < 0.7):
+			continue
+		ferns[ferns.keys()[rng.randi() % 4]].append(_spin(Vector3(x, height(x, z), z), rng.randf_range(1.0, 2.0), 0.1))
+	for n: String in ferns:
+		_scatter(_scan_mesh("fern_02", n), null, ferns[n], 28.0, false, true)
 	for s: float in [-1.0, 1.0]:
 		var head := MeshInstance3D.new()
 		head.mesh = _mesh_of("statue")
@@ -537,9 +578,17 @@ func _dressing() -> void:
 			var z := rng.randf_range(-76, 54)
 			if path_distance(x, z) < 2.6 or ruin_distance(x, z) < 1.0:
 				continue
-			var s := rng.randf_range(0.25, 1.15)
+			var s := rng.randf_range(0.2, 1.15)
+			if s > 0.65:
+				# Big ones are scanned boulders, each placed singly so distant ones simplify.
+				var big := _scan("boulder_01", "boulder_01", _spin(Vector3(x, height(x, z) - 0.12, z), s * 1.7, 0.15))
+				var cs := CollisionShape3D.new()
+				cs.shape = _boulder_shape
+				cs.transform = big.transform
+				_solids.add_child(cs)
+				continue
 			spots.append(_spin(Vector3(x, height(x, z) + 0.05, z), s, 0.3))
-			if s > 0.5:
+			if s > 0.45:
 				_solid_post(Vector3(x, height(x, z) - 0.3, z), 0.8 * s, 0.95 * s)
 		_scatter(_mesh_of("rock_%d" % k), stone, spots)
 	# Drifting pollen

@@ -21,7 +21,7 @@ Open this folder in Godot 4.6 and press F5.
 - `scripts/world.gd`: the level, lighting, and where things are placed
 - `scripts/player.gd`, `scripts/brute.gd`: you and the enemies
 - `scripts/inventory.gd`: the painted screen
-- `tools/`: Python scripts that generate the textures, sculpted characters and sounds
+- `tools/`: Python scripts that sculpt the characters, paint the leaves, synthesise the sounds, and download the scans
 
 ## Tests
 
@@ -32,4 +32,4 @@ Open this folder in Godot 4.6 and press F5.
 
 `godot --headless --export-release Windows build/Skyfall.exe`
 
-Fonts are Bangers and Barlow Condensed, both under the SIL Open Font License (see `assets/fonts`).
+Photo-scanned ground, rock, bark, boulders, trunks and ferns are from [Poly Haven](https://polyhaven.com), under CC0. Fonts are Bangers and Barlow Condensed, both under the SIL Open Font License (see `assets/fonts`).
