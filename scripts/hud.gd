@@ -10,6 +10,7 @@ var _ammo: Label
 var _reserve: Label
 var _vitals: Label
 var _bar: ColorRect
+var _track: ColorRect
 var _cross: Control
 var _hit := 0.0
 var _kill := false
@@ -80,6 +81,8 @@ void fragment() {
 		r.offset_right = 260
 		r.offset_bottom = -54
 		add_child(r)
+		if _bar:
+			_track = _bar
 		_bar = r
 	_prompt = _place(Kit.text("", 26), Control.PRESET_CENTER, Vector2(-300, 90), 600)
 	_prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -132,7 +135,9 @@ func _process(dt: float) -> void:
 	m.set_shader_parameter("amount", scoped)
 	var s := get_viewport().get_visible_rect().size
 	m.set_shader_parameter("aspect", s.x / s.y)
-	p._rig.visible = scoped < 0.6
+	p._rig.visible = scoped < 0.6 and _menu == null
+	for c: CanvasItem in [_ammo, _reserve, _vitals, _bar, _track, _cross, _prompt]:
+		c.visible = _menu == null
 
 func _unhandled_input(e: InputEvent) -> void:
 	if e.is_action_pressed("menu") and not Game.main.inventory.visible and not Game.main.over:

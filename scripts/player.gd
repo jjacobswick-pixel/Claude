@@ -54,6 +54,7 @@ func _ready() -> void:
 	camera.far = 220.0
 	add_child(camera)
 	camera.add_child(_rig)
+	_rig.position = Vector3(0.155, -0.185, -0.45)
 	gun = Gun.make(build)
 	_rig.add_child(gun)
 	_make_arms()
