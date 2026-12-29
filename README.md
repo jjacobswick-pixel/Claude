@@ -1,33 +1,35 @@
-# Skyfall Temple
+# Skyfall
 
-A top-down browser game about exploring an alien-touched jungle and building a weapon from what you find. The art style is an 80s sword-and-sorcery cartoon.
+A first-person game set in a realistic jungle, where the enemies and your inventory look like an 80s sword-and-sorcery cartoon. Built in Godot 4.6.
 
-**Play:** open `index.html` in a browser. There is nothing to install or build.
+This is the first playable slice: a jungle trail, a clearing, a hollow pyramid, six brutes, and one rifle with 7 attachment slots and 19 parts.
 
-| Action | Keys |
+| Action | Control |
 |---|---|
-| Move | WASD or arrows |
-| Aim, attack | Mouse, left click |
-| Relic | Right click or Q |
-| Dodge | Space |
-| Use | E |
-| Pause | Esc |
+| Move, run, crouch, jump | WASD, Shift, Ctrl, Space |
+| Fire, aim, reload | Left click, right click, R |
+| Take a part, heal | E, H |
+| Weapon and pack | Tab |
+| Menu and graphics settings | Esc |
 
-Touch controls appear on phones. Parts you find are only yours once you carry them back to camp. Progress is saved in the browser.
+## Working on it
 
-## Files
+Open this folder in Godot 4.6 and press F5.
 
-- `js/parts.js`: weapon parts, stats and resonances
-- `js/world.js`: map, murals, pickups and enemy positions
-- `js/game.js`: rules
-- `js/render.js`: art
-- `js/ui.js`: controls, menus and main loop
-- `tests/game.test.js`: run with `node tests/game.test.js` (needs Playwright)
+- `scripts/parts.gd`: every gun part and its stats
+- `scripts/gun.gd`: how each part looks
+- `scripts/world.gd`: the level, lighting, and where things are placed
+- `scripts/player.gd`, `scripts/brute.gd`: you and the enemies
+- `scripts/inventory.gd`: the painted screen
+- `tools/`: Python scripts that generate the textures, sculpted characters and sounds
 
-## Build order
+## Tests
 
-- [x] 1. Moving, fighting and one jungle area
-- [x] 2. Workbench and swappable parts
-- [ ] 3. Temple, tunnels and glyph puzzles
-- [ ] 4. Pyramid core, the choice and the endings
-- [ ] 5. Art, sound and polish
+- Rules: `godot --headless --path . --fixed-fps 60 -- rules`
+- Screenshots: `godot --path . -- tour <folder>`
+
+## Windows build
+
+`godot --headless --export-release Windows build/Skyfall.exe`
+
+Fonts are Bangers and Barlow Condensed, both under the SIL Open Font License (see `assets/fonts`).
