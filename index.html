@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Skyfall Temple</title>
+<meta name="claude:search" content="Skyfall Temple is a top-down action exploration game set in an overgrown jungle full of ancient alien ruins. The player fights beasts, finds weapon parts, and swaps frames, cores and relics at a camp workbench to open new paths. It is a playable browser game with bold 80s sword-and-sorcery cartoon art, like a small action RPG or Zelda-style adventure.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view" aria-label="Game view"></canvas>
+
+<div id="hud" hidden>
+  <div id="status">
+    <div class="bar" id="hp"><i></i><b></b></div>
+    <p id="weapon"></p>
+    <div class="bar thin" id="relic"><i></i></div>
+    <p id="satchel"></p>
+  </div>
+  <canvas id="minimap" aria-label="Explored map"></canvas>
+  <p id="prompt"></p>
+  <div id="message" role="status"></div>
+</div>
+
+<div id="touch" hidden>
+  <div id="stick"><i></i></div>
+  <button id="t-use">Use</button>
+  <button id="t-relic">Relic</button>
+  <button id="t-dodge">Dodge</button>
+  <button id="t-attack">Attack</button>
+</div>
+
+<section id="title" class="screen">
+  <div>
+    <h1>Skyfall Temple</h1>
+    <p>Something fell into this jungle long ago, and the people here built a temple around it. Find its relics, carry them back to camp, and work out what they do.</p>
+    <p class="row"><button id="start" class="main">Enter the jungle</button><button id="reset" hidden>Start over</button></p>
+    <dl id="keys">
+      <div><dt>Move</dt><dd>W A S D</dd></div>
+      <div><dt>Aim and attack</dt><dd>Mouse, left click</dd></div>
+      <div><dt>Relic</dt><dd>Right click or Q</dd></div>
+      <div><dt>Dodge</dt><dd>Space</dd></div>
+      <div><dt>Use</dt><dd>E</dd></div>
+      <div><dt>Pause</dt><dd>Esc</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="bench" class="screen" hidden>
+  <div>
+    <header><h2>Workbench</h2><button id="bench-close">Done</button></header>
+    <div id="build"></div>
+    <div id="slots"></div>
+    <h3>Resonances</h3>
+    <p class="note">Some relics and cores react to each other. What you have seen so far:</p>
+    <ul id="journal"></ul>
+  </div>
+</section>
+
+<script src="js/parts.js"></script>
+<script src="js/world.js"></script>
+<script src="js/game.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>
